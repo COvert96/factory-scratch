@@ -10,7 +10,7 @@ integration = "github"
 
 [risk]
 control = [".factory/**", "**/CODEOWNERS", ".github/**", ".claude/settings*.json", "scripts/check"]
-high = ["docs/specs/**"]
+high = ["docs/specs/**", "config/**"]
 
 [github]
 owners = ["@COvert96"]
