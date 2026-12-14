@@ -6,3 +6,4 @@
 /.claude/settings*.json @COvert96
 /scripts/check @COvert96
 /docs/specs/** @COvert96
+/config/** @COvert96
