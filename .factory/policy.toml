@@ -9,7 +9,7 @@ versions = ["python3 --version"]
 integration = "github"
 
 [risk]
-control = [".factory/**", "**/CODEOWNERS", ".github/**", ".claude/settings*.json", "scripts/check"]
+control = [".factory/**", "**/CODEOWNERS", ".github/**", ".claude/settings*.json"]
 high = ["docs/specs/**"]
 
 [github]

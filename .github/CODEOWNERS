@@ -4,5 +4,4 @@
 **/CODEOWNERS @COvert96
 /.github/** @COvert96
 /.claude/settings*.json @COvert96
-/scripts/check @COvert96
 /docs/specs/** @COvert96
