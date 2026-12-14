@@ -78,3 +78,4 @@ def codeowners(cwd: Path, check: bool) -> int:
     target.write_text(wanted)
     print(f"factory codeowners: wrote {CODEOWNERS_PATH}; review and commit it", file=sys.stderr)
     return 0
+# edited by the agent
