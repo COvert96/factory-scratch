@@ -1,0 +1,22 @@
+# The factory's required check (PROPOSAL §8.2). The ruleset on main requires a check named `gate`
+# from GitHub Actions, in strict mode. This file is a control path: changing it needs the owners'
+# approval, and the agent's token cannot push workflow files.
+name: gate
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # The stack's tools. For the Python stack, uv, pinned to the version the project uses.
+      - run: pipx install uv==0.13.0
+      - run: .factory/bin/factory codeowners --check
+      - run: .factory/bin/factory gate --level pr

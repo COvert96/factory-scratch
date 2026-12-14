@@ -1,0 +1,16 @@
+[gate]
+fast = "scripts/check"
+pr = "scripts/check"
+env_allow = ["PATH", "HOME", "LANG", "TZ"]
+deps = []
+versions = ["python3 --version"]
+
+[autonomy]
+integration = "github"
+
+[risk]
+control = [".factory/**", "**/CODEOWNERS", ".github/**", ".claude/settings*.json", "scripts/check"]
+high = ["docs/specs/**"]
+
+[github]
+owners = ["@COvert96"]

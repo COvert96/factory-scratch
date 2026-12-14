@@ -1,0 +1,9 @@
+#!/usr/bin/env python3
+"""The project's pinned copy of the factory tool. Upgrade it only through a reviewed change."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
+from factory.cli import main  # noqa: E402
+
+sys.exit(main())
