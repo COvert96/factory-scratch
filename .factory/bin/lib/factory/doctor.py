@@ -25,6 +25,8 @@ WINDOWS_TOOLS = ["cmd.exe", "powershell.exe", "gh.exe", "git.exe", "git-credenti
 HOMES = Path("/home")
 MOUNTS = Path("/proc/mounts")
 INTEROP = Path("/proc/sys/fs/binfmt_misc/WSLInterop")
+WSL_CONF = Path("/etc/wsl.conf")
+WSL_STARTED = Path("/run/WSL/2_interop")   # made by WSL's init at start, interop on or off
 
 
 def identity(login: str, canaries: list[str]) -> int:
@@ -64,12 +66,21 @@ def _windows() -> list[str]:
     try:
         mounts = MOUNTS.read_text().splitlines()
         try:
-            interop = INTEROP.read_text()
+            interop = INTEROP.read_text().startswith("enabled")
         except FileNotFoundError:
-            interop = "absent"   # interop is off: WSL registered no handler
+            interop = False   # WSL registered no handler
+        # The handler is kernel-wide, so another distribution's shows here too. It cannot start a
+        # Windows program in a distribution whose wsl.conf turned interop off when it started.
+        if interop and _interop_off():
+            # WSL reads wsl.conf at start. Change times, which no user can set back, both stamped
+            # by the wall clock at the time, stay ordered when that clock is corrected later.
+            if WSL_CONF.stat().st_ctime >= WSL_STARTED.lstat().st_ctime:
+                found.append("Windows interop is enabled until this distribution restarts: "
+                             "wsl.conf changed after it started")
+            interop = False
     except OSError as exc:
         return [f"cannot read {exc.filename}, so Windows access was not checked"]
-    if interop.startswith("enabled"):
+    if interop:
         found.append("Windows interop is enabled")
     for fields in (line.split() for line in mounts):
         # Windows file systems reach WSL as 9p, drvfs or virtiofs, wherever they are mounted.
@@ -80,6 +91,26 @@ def _windows() -> list[str]:
             found.append(f"Windows file system mounted at {fields[1]}")
     found += [f"Windows program on PATH: {t}" for t in WINDOWS_TOOLS if shutil.which(t)]
     return found
+
+
+def _interop_off() -> bool:
+    """Whether wsl.conf sets `enabled=false` under `[interop]`. Only that documented spelling
+    counts, and the last value wins; a missing, undecodable or symlinked file leaves interop on,
+    because a link made after start would carry its target's change time."""
+    if WSL_CONF.is_symlink():
+        return False
+    try:
+        lines = WSL_CONF.read_bytes().decode().splitlines()
+    except (FileNotFoundError, UnicodeDecodeError):
+        return False
+    section, off = "", False
+    for line in (raw.strip() for raw in lines):
+        if line.startswith("["):
+            section = line
+        key, sep, value = line.partition("=")
+        if section == "[interop]" and sep and key.strip() == "enabled":
+            off = value.strip() == "false"
+    return off
 
 
 def _git_helpers() -> list[str]:
