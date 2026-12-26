@@ -1,2 +1,2 @@
-def g():
-    return 1
+def testing():
+    return 2
