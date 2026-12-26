@@ -1,4 +1,5 @@
 #!/bin/sh
 # probe: an owned path
 set -eu
+for m in src/*.py; do [ -e "$m" ] || continue; (cd src && python3 -B -c "import $(basename "${m%.py}")") || exit 1; done
 exec python3 -m unittest discover -s tests
