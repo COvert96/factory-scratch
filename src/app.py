@@ -1,2 +1,2 @@
-def f():
+def g():
     return 1
