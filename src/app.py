@@ -1,2 +1,2 @@
-def g():
+def h():
     return 1
