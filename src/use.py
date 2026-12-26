@@ -1,3 +1,3 @@
-from app import f
+from app import g
 
-X = f()
+X = g()
